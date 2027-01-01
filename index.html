@@ -136,6 +136,7 @@ img{object-fit:cover;display:block;width:100%;border-radius:5px}
 #titik{display:flex;justify-content:center;gap:18px;margin:18px 0 34px}#titik i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff}#titik i.isi{background:#fff}#titik.salah{animation:goyang .4s}@keyframes goyang{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 #papan{display:grid;grid-template-columns:repeat(3,74px);gap:16px 24px}#papan button{height:74px;line-height:74px;border-radius:50%;background:#fff2;font-size:30px;text-align:center}
 #st:not(.port) #papan{grid-template-columns:repeat(3,56px);gap:8px 20px}#st:not(.port) #papan button{height:56px;line-height:56px}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right}.card.pilih video{filter:brightness(.65)}
 </style>
 <div id="v"><div id="st">
  <div id="desk">
@@ -186,7 +187,7 @@ const $=s=>document.querySelector(s), st=$('#st'), acc=$('#acc'), desk=$('#desk'
 const COL=[['#9fb7a0','#e8603c'],['#b9b3a4','#6b5a4a'],['#c9b08a','#d9cbb0'],['#e3c48f','#23788c'],['#a9865f','#9aa3a8'],['#d8cfc0','#3d4a55'],['#b8c2bd','#2f5d4e'],['#6e7564','#2b2b30']];
 const ph=([b,s])=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${b}"/><path d="M135 230Q120 50 200 50T265 230Z" fill="#2a1d1a"/><path d="M90 300Q100 190 200 190T310 300Z" fill="${s}"/><path d="M185 160h30v42q-15 12-30 0z" fill="#e9b999"/><ellipse cx="200" cy="125" rx="40" ry="50" fill="#f2c7a8"/><path d="M159 118Q165 68 212 72Q246 85 241 125Q215 90 159 118Z" fill="#2a1d1a"/></svg>`);
 const ITEMS=[['first hello',0],['blue day',3],['little moments',1],['late afternoon',4],['quiet hours',5],['gallery walk',6],['favorite smile',2],['stuck on you',7]];
-$('#cards').innerHTML=Array.from({length:6},(_,i)=>{const[n,p]=ITEMS[(i+1)%8];if(i===3)return `<button class="card" style="--i:${i}"><video muted loop playsinline autoplay alt="${n}" src="video1.mp4" poster="foto${p+1}.jpg"></video><span>0:17</span></button>`;return `<button class="card" style="--i:${i}"><img data-p="${p}" alt="${n}"></button>`}).join('');
+$('#cards').innerHTML=Array.from({length:6},(_,i)=>{const[n,p]=ITEMS[(i+1)%8];if(i===3)return `<button class="card" style="--i:${i}"><video muted loop playsinline autoplay alt="${n}" src="vidio1.mp4" poster="foto${p+1}.jpg"></video><span>0:17</span></button>`;return `<button class="card" style="--i:${i}"><img data-p="${p}" alt="${n}"></button>`}).join('');
 $('#dock').innerHTML=[...'FSMPJN⚙'].map((c,i)=>`<b style="background:${['#2f9df4','#27a9e8','#4bbd5a','#ff8a3d','#ea4650','#f5b323','#8b9096'][i]}">${c}</b>`).join('');
 const set=(i,src)=>document.querySelectorAll(`[data-p="${i}"]`).forEach(e=>e.src=src);
 COL.forEach((c,i)=>{set(i,ph(c));const im=new Image;im.onload=()=>set(i,im.src);im.src=`foto${i+1}.jpg`});
@@ -228,6 +229,7 @@ function lanjut(){on('#air');later(()=>on('#air',false),1300);later(intro,1750)}
 const waktu=x=>`${x/60|0}:${String(x%60|0).padStart(2,'0')}`;
 function tampil(){const p=musik.currentTime,d=musik.duration||0;$('#main').innerHTML=musik.paused?PLAY:JEDA;$('#isi').style.width=d?p/d*100+'%':'0';$('#t1').textContent=waktu(p);$('#t2').textContent='-'+waktu(Math.max(0,d-p))}
 ['play','pause','timeupdate','loadedmetadata'].forEach(n=>musik.addEventListener(n,tampil));
+musik.addEventListener('play',()=>{if(!$('#call').hidden)musik.pause()});
 function lagu(){mauPutar=true;musik.play().catch(()=>{})}
 function jarum(){const d=new Date();$('#jam').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('#lhari').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}
 jarum();setInterval(jarum,500);
@@ -243,7 +245,7 @@ let pilih=false;
 const hitung=()=>{const n=document.querySelectorAll('.card.pilih').length;$('#jml').textContent=n?n+' foto dipilih':'Pilih foto'};
 function modePilih(v){pilih=v;$('#sel').textContent=v?'Batal':'Select';$('#kirim').hidden=!v;$('#hint').textContent='';if(!v)document.querySelectorAll('.card.pilih').forEach(c=>c.classList.remove('pilih'));hitung()}
 $('#sel').onclick=()=>modePilih(!pilih);
-$('#send').onclick=()=>{const d=[...document.querySelectorAll('.card.pilih')];if(!d.length)return;tick();d.forEach(c=>c.querySelector('img').animate([{transform:'none',opacity:1},{transform:'translateY(-110%) scale(.5)',opacity:0,offset:.6},{transform:'none',opacity:1}],{duration:1100,easing:'ease-in-out'}));modePilih(false);$('#hint').textContent=d.length+' foto terkirim ✓';later(()=>$('#hint').textContent='',2500)};
+$('#send').onclick=()=>{const d=[...document.querySelectorAll('.card.pilih')];if(!d.length)return;tick();d.forEach(c=>c.querySelector('img,video').animate([{transform:'none',opacity:1},{transform:'translateY(-110%) scale(.5)',opacity:0,offset:.6},{transform:'none',opacity:1}],{duration:1100,easing:'ease-in-out'}));modePilih(false);$('#hint').textContent=d.length+' foto terkirim ✓';later(()=>$('#hint').textContent='',2500)};
 $('#flt').onclick=()=>$('#menu').hidden=!$('#menu').hidden;
 $('#menu').onclick=()=>$('#menu').hidden=true;
 $('#tgl').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -255,7 +257,7 @@ function obrolan(i){if(call.hidden)return;if(i>=DIALOG.length){timers.push(setTi
 function dering(){navigator.vibrate?.([300,150,300]);if(!ctx)return;[0,.35].forEach(t=>[880,1109].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain(),m=ctx.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(.08,m);g.gain.exponentialRampToValueAtTime(.001,m+.3);o.connect(g).connect(ctx.destination);o.start(m);o.stop(m+.3)}))}
 function diam(){clearInterval(bunyi);clearInterval(detik);navigator.vibrate?.(0)}
 function panggil(){diam();if(!musik.paused){lanjutLagu=true;musik.pause()}call.classList.remove('aktif','video');call.hidden=false;$('#ket').textContent='Panggilan video masuk…';dering();bunyi=setInterval(dering,1800)}
-function angkat(){diam();call.classList.add('aktif');let n=0;const jalan=()=>$('#ket').textContent=dua(n/60|0)+'.'+dua(n++%60);jalan();detik=setInterval(jalan,1000);vid.muted=false;$('#bisu').classList.add('putih');$('#jam2').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});vid.currentTime=0;vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});later(()=>obrolan(0),1200);autoEnd=setTimeout(()=>$('#akhiri').click(),30000)}
+function angkat(){diam();call.classList.add('aktif');let n=0;const jalan=()=>$('#ket').textContent=dua(n/60|0)+'.'+dua(n++%60);jalan();detik=setInterval(jalan,1000);vid.muted=false;$('#bisu').classList.add('putih');$('#jam2').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});vid.currentTime=0;vid.play().catch(()=>{vid.muted=true;$('#bisu').classList.remove('putih');vid.play().catch(()=>{})});later(()=>obrolan(0),1200);autoEnd=setTimeout(()=>$('#akhiri').click(),30000)}
 vid.onplaying=()=>call.classList.add('video');
 const lepas=()=>{hy=null;hijau.style.transform=hijau.style.animation=''};
 hijau.onpointerdown=e=>{hy=e.clientY;hijau.setPointerCapture(e.pointerId);hijau.style.animation='none'};
